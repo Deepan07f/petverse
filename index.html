@@ -1,0 +1,1876 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>PetMate - Complete Pet Marketplace</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <style>
+    html { scroll-behavior: smooth; }
+    .hero {
+      background-image: url('https://images.pexels.com/photos/1108099/pexels-photo-1108099.jpeg?cs=srgb&dl=pexels-chevanon-1108099.jpg&fm=jpg'); 
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: rgb(0, 0, 0);
+      text-align: center;
+    }
+    .category-scroll { 
+      overflow-x: auto; 
+      -ms-overflow-style: none; 
+      scrollbar-width: none; 
+    }
+    .category-scroll::-webkit-scrollbar { display: none; }
+    .category-item .icon-btn { width: 64px; height: 64px; }
+    .card img {
+      height: 200px;
+      object-fit: cover;
+    }
+    .tab-section {
+      display: none;
+    }
+    .active-tab {
+      display: block;
+    }
+    .menu-icon, .profile-icon {
+      font-size: 24px;
+      cursor: pointer;
+    }
+    .dropdown-menu {
+      z-index: 1050;
+    }
+    
+    /* Chatbot Styles */
+    .chatbot-float {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      width: 70px;
+      height: 70px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+      z-index: 1000;
+      transition: all 0.3s ease;
+    }
+    .chatbot-float:hover {
+      transform: scale(1.1);
+      box-shadow: 0 12px 35px rgba(0,0,0,0.4);
+    }
+    .chatbot-float .chatbot-icon {
+      font-size: 32px;
+      color: white;
+    }
+    
+    .chatbot-modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.5);
+      z-index: 2000;
+    }
+    .chatbot-content {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 90%;
+      max-width: 500px;
+      height: 80%;
+      background: white;
+      border-radius: 15px;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+    .chatbot-header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 20px;
+      text-align: center;
+    }
+    .chatbot-messages {
+      height: 400px;
+      overflow-y: auto;
+      padding: 20px;
+      background: #f8f9fa;
+    }
+    .message {
+      margin-bottom: 15px;
+      display: flex;
+      align-items: flex-start;
+    }
+    .message.user {
+      justify-content: flex-end;
+    }
+    .message.bot {
+      justify-content: flex-start;
+    }
+    .message-content {
+      max-width: 80%;
+      padding: 12px 16px;
+      border-radius: 18px;
+      word-wrap: break-word;
+    }
+    .message.user .message-content {
+      background: #667eea;
+      color: white;
+      border-bottom-right-radius: 5px;
+    }
+    .message.bot .message-content {
+      background: white;
+      color: #333;
+      border: 1px solid #e9ecef;
+      border-bottom-left-radius: 5px;
+    }
+    .chatbot-input {
+      padding: 20px;
+      border-top: 1px solid #e9ecef;
+      background: white;
+    }
+    .chatbot-input input {
+      border-radius: 25px;
+      border: 2px solid #e9ecef;
+      padding: 12px 20px;
+    }
+    .chatbot-input button {
+      border-radius: 25px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border: none;
+      padding: 12px 25px;
+    }
+    
+    /* Image Upload Styles */
+    .image-upload-area {
+      border: 2px dashed #dee2e6;
+      border-radius: 10px;
+      padding: 30px;
+      text-align: center;
+      background: #f8f9fa;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    .image-upload-area:hover {
+      border-color: #667eea;
+      background: #f0f2ff;
+    }
+    .image-upload-area.dragover {
+      border-color: #667eea;
+      background: #e8f0ff;
+    }
+    .uploaded-images {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 15px;
+    }
+    .uploaded-image {
+      position: relative;
+      width: 100px;
+      height: 100px;
+    }
+    .uploaded-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 8px;
+    }
+    .remove-image {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      background: #dc3545;
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 20px;
+      height: 20px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    
+    /* Healthcare Styles */
+    .hospital-card {
+      border: 1px solid #e9ecef;
+      border-radius: 15px;
+      overflow: hidden;
+      transition: all 0.3s ease;
+    }
+    .hospital-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+    .hospital-image {
+      height: 200px;
+      object-fit: cover;
+    }
+    .rating-stars {
+      color: #ffc107;
+    }
+    .review-item {
+      border-left: 3px solid #667eea;
+      padding-left: 15px;
+      margin-bottom: 15px;
+    }
+    .appointment-btn {
+      background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+      border: none;
+      border-radius: 25px;
+      padding: 10px 25px;
+      color: white;
+      font-weight: 600;
+    }
+    
+    /* Page Sections */
+    .page-section {
+      display: none;
+    }
+    .active-page {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark px-4">
+  <a class="navbar-brand" href="#" onclick="showPage('welcome')">PetVerse</a>
+  <div class="ms-auto d-flex align-items-center">
+    <div class="dropdown me-3">
+      <span class="menu-icon text-white" data-bs-toggle="dropdown">☰</span>
+      <ul class="dropdown-menu dropdown-menu-end">
+        <li><a class="dropdown-item" href="#" onclick="showPage('welcome')">Welcome</a></li>
+        <li><a class="dropdown-item" href="#" onclick="showPage('home')">Home</a></li>
+        <li><a class="dropdown-item" href="#" onclick="showTab('buy')">Buy</a></li>
+        <li><a class="dropdown-item" href="#">Advanced Search</a></li>
+        <li><a class="dropdown-item" href="#">Messages</a></li>
+        <li><a class="dropdown-item" href="#">Privacy Policy</a></li>
+        <li><a class="dropdown-item" href="#">Security&updates</a></li>
+        <li><a class="dropdown-item" href="#">Notifications</a></li>
+        <li><a class="dropdown-item" href="#">Accessibility</a></li>
+        <li><a class="dropdown-item" href="#" onclick="showTab('favourites')">Favourites</a></li>
+        <li><a class="dropdown-item" href="#">Subscriptions</a></li>
+        <li><a class="dropdown-item" href="#">Logout</a></li>
+      </ul>
+    </div>
+    <div class="dropdown">
+      <span class="profile-icon text-white" data-bs-toggle="dropdown">👤</span>
+      <ul class="dropdown-menu dropdown-menu-end">
+        <li><a class="dropdown-item" href="#">Profile</a></li>
+        <li><a class="dropdown-item" href="#">Logout</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- WELCOME PAGE (Main Page) -->
+<div id="welcome" class="page-section active-page">
+  <!-- Hero -->
+  <section class="hero">
+    <div class="container">
+      <h1 class="display-4 fw-bold">Welcome to PetVerse</h1>
+      <p class="lead">Your One-Stop Pet Marketplace</p>
+      <div class="mt-3">
+        <a href="#" class="btn btn-warning btn-lg shadow" onclick="goToHomeOffers()">Explore Now</a>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- HOME PAGE -->
+<div id="home" class="page-section">
+  <!-- Category strip -->
+  <section class="container my-4">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <h5 class="mb-0">Category</h5>
+      <a class="text-decoration-none" href="#" onclick="showTab('buy')">See all</a>
+    </div>
+    <div class="d-flex gap-4 pb-2 category-scroll">
+      <div class="category-item text-center">
+        <button class="btn btn-light rounded-circle icon-btn fs-4" onclick="showTab('buy')">🛒</button>
+        <div class="small mt-2">Buy</div>
+      </div>
+      <div class="category-item text-center">
+        <button class="btn btn-light rounded-circle icon-btn fs-4" onclick="showTab('sell')">💼</button>
+        <div class="small mt-2">Sell</div>
+      </div>
+      <div class="category-item text-center">
+        <button class="btn btn-light rounded-circle icon-btn fs-4" onclick="showTab('adopt')">🤝</button>
+        <div class="small mt-2">Adopt</div>
+      </div>
+      <div class="category-item text-center">
+        <button class="btn btn-light rounded-circle icon-btn fs-4" onclick="showTab('breed')">🐾</button>
+        <div class="small mt-2">Breed</div>
+      </div>
+      <div class="category-item text-center">
+        <button class="btn btn-light rounded-circle icon-btn fs-4" onclick="showTab('food')">🍖</button>
+        <div class="small mt-2">Foods</div>
+      </div>
+      <div class="category-item text-center">
+        <button class="btn btn-light rounded-circle icon-btn fs-4" onclick="showTab('accessories')">🎀</button>
+        <div class="small mt-2">Accessories</div>
+      </div>
+      <div class="category-item text-center">
+        <button class="btn btn-light rounded-circle icon-btn fs-4" onclick="showTab('health')">🩺</button>
+        <div class="small mt-2">Health Care</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Sections -->
+  <div id="sections" class="container">
+    <!-- HOME (Offers + Recommendations) -->
+    <div id="home" class="tab-section active-tab">
+      <h3 class="mb-3">Today's Offers</h3>
+      <div class="row" id="offerList"></div>
+      <hr class="my-4"/>
+      <h4 class="mb-3">Recommendations</h4>
+      <div class="row" id="recommendList"></div>
+    </div>
+
+    <!-- BUY -->
+    <div id="buy" class="tab-section">
+      <div class="d-flex flex-column flex-md-row gap-2 align-items-md-center mb-3">
+        <input id="searchInput" type="text" class="form-control" placeholder="Search by type (e.g., dog, cat, parrot, fish)..." oninput="applySearchAndFilters()"/>
+        <div class="dropdown">
+          <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">Filters</button>
+          <div class="dropdown-menu p-3" style="min-width: 320px;">
+            <div class="mb-2">
+              <label class="form-label">Type</label>
+              <select id="filterType" class="form-select" onchange="applySearchAndFilters()">
+                <option value="">Any</option>
+                <option>Dog</option>
+                <option>Cat</option>
+                <option>Parrot</option>
+                <option>Fish</option>
+                <option>Rabbit</option>
+              </select>
+            </div>
+            <div class="mb-2">
+              <label class="form-label">Gender</label>
+              <select id="filterGender" class="form-select" onchange="applySearchAndFilters()">
+                <option value="">Any</option>
+                <option>Male</option>
+                <option>Female</option>
+              </select>
+            </div>
+            <div class="mb-2">
+              <label class="form-label">Breed</label>
+              <input id="filterBreed" type="text" class="form-control" placeholder="e.g., Golden Retriever, Bulldog" oninput="applySearchAndFilters()"/>
+            </div>
+            <div class="mb-2">
+              <label class="form-label">Max Price (₹)</label>
+              <input id="filterPrice" type="number" class="form-control" min="0" oninput="applySearchAndFilters()"/>
+            </div>
+            <div class="mb-2">
+              <label class="form-label">Age Contains</label>
+              <input id="filterAge" type="text" class="form-control" placeholder="e.g., 1 year, months" oninput="applySearchAndFilters()"/>
+            </div>
+            <div class="text-end">
+              <button class="btn btn-sm btn-outline-secondary me-2" onclick="resetFilters()">Reset</button>
+              <button class="btn btn-sm btn-primary" onclick="applySearchAndFilters()">Apply</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="row" id="buyList"></div>
+    </div>
+
+    <!-- PET DETAILS -->
+    <div id="petDetail" class="tab-section">
+      <div class="row">
+        <div class="col-md-6">
+          <img id="detailImg" class="img-fluid rounded mb-3" alt="Pet Image"/>
+        </div>
+        <div class="col-md-6">
+          <h3 id="detailName" class="mb-2"></h3>
+          <p class="mb-1"><strong>Type:</strong> <span id="detailType"></span></p>
+          <p class="mb-1"><strong>Gender:</strong> <span id="detailGender"></span></p>
+          <p class="mb-1"><strong>Age:</strong> <span id="detailAge"></span></p>
+          <p class="mb-3"><strong>Price:</strong> ₹<span id="detailPrice"></span></p>
+          <h5 class="mt-3">Owner Details</h5>
+          <p class="mb-1">📞 <span id="ownerPhone"></span></p>
+          <p class="mb-1">📧 <span id="ownerEmail"></span></p>
+          <p class="mb-1">📍 <span id="ownerLocation"></span></p>
+          <p class="mb-3">⭐ <span id="ownerRating"></span>/5</p>
+          <div class="d-flex gap-2">
+                      <button class="btn btn-outline-primary" onclick="addToFavourites(selectedPetId); showNotification('Pet added to favourites successfully!', 'success')">Add to Favourites</button>
+          <button class="btn btn-success" onclick="goToPayment(selectedPetId)">Buy Now</button>
+          <button class="btn btn-secondary" onclick="showAndScroll('buy')">Back</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FAVOURITES -->
+    <div id="favourites" class="tab-section">
+      <h3 class="mb-3">Favourites</h3>
+      <div class="row" id="favouritesList"></div>
+    </div>
+
+    <!-- PAYMENT -->
+    <div id="payment" class="tab-section">
+      <h3 class="mb-3">Choose Payment Method</h3>
+      <div class="card mb-3">
+        <div class="card-body">
+          <h5 id="paymentPetTitle" class="card-title"></h5>
+          <p class="mb-0">Amount: ₹<span id="paymentAmount"></span></p>
+        </div>
+      </div>
+      <form id="paymentForm" onsubmit="confirmPayment(event)">
+        <div class="form-check mb-2">
+          <input class="form-check-input" type="radio" name="payMethod" id="payGpay" value="gpay" required>
+          <label class="form-check-label" for="payGpay">GPay</label>
+        </div>
+        <div class="form-check mb-2">
+          <input class="form-check-input" type="radio" name="payMethod" id="payUpi" value="upi">
+          <label class="form-check-label" for="payUpi">UPI</label>
+        </div>
+        <div class="form-check mb-2">
+          <input class="form-check-input" type="radio" name="payMethod" id="payPaytm" value="paytm">
+          <label class="form-check-label" for="payPaytm">Paytm</label>
+        </div>
+        <div class="form-check mb-3">
+          <input class="form-check-input" type="radio" name="payMethod" id="payCod" value="cod">
+          <label class="form-check-label" for="payCod">Cash on Delivery</label>
+        </div>
+        <button type="submit" class="btn btn-primary">Confirm Payment</button>
+        <button type="button" class="btn btn-secondary ms-2" onclick="showTab('buy')">Cancel</button>
+      </form>
+    </div>
+
+    <!-- SELL -->
+    <div id="sell" class="tab-section">
+      <h3 class="mb-3">Sell Your Pet</h3>
+      
+      <!-- Image Upload Section -->
+      <div class="mb-4">
+        <label class="form-label fw-bold">Upload Pet Images</label>
+        <div class="image-upload-area" id="imageUploadArea" onclick="document.getElementById('imageFileInput').click()">
+          <div class="mb-2">
+            <i class="fs-1 text-muted">📷</i>
+          </div>
+          <p class="mb-2">Click to upload or drag & drop pet images</p>
+          <small class="text-muted">Supports JPG, PNG, GIF (Max 5 images)</small>
+          <input type="file" id="imageFileInput" multiple accept="image/*" style="display: none;" onchange="handleImageUpload(event)">
+        </div>
+        <div class="uploaded-images" id="uploadedImages"></div>
+      </div>
+      <form id="sellForm" onsubmit="submitSell(event)">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label">Pet Category</label>
+            <select id="sellType" class="form-select" required>
+              <option value="">Select</option>
+              <option>Dog</option>
+              <option>Cat</option>
+              <option>Parrot</option>
+              <option>Fish</option>
+              <option>Rabbit</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Breed</label>
+            <input id="sellBreed" type="text" class="form-control" placeholder="e.g., Golden Retriever" required/>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Age</label>
+            <input id="sellAge" type="text" class="form-control" placeholder="e.g., 2 years" required/>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Gender</label>
+            <select id="sellGender" class="form-select" required>
+              <option>Male</option>
+              <option>Female</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Price (₹)</label>
+            <input id="sellPrice" type="number" min="0" class="form-control" required/>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Location</label>
+            <input id="sellLocation" type="text" class="form-control" required/>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Photo URL</label>
+            <input id="sellImg" type="url" class="form-control" placeholder="https://..."/>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Phone</label>
+            <input id="sellPhone" type="tel" class="form-control" required/>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Email</label>
+            <input id="sellEmail" type="email" class="form-control" required/>
+          </div>
+        </div>
+        <div class="mt-3">
+          <button class="btn btn-danger" type="submit">Post for Sale</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- ADOPT -->
+    <div id="adopt" class="tab-section">
+      <h3>Adopt a Pet</h3>
+      <div class="card mb-2"><div class="card-body"><h5>🐶 Stray Puppy</h5><p>📍 Chennai | ₹500</p></div></div>
+      <div class="card mb-2"><div class="card-body"><h5>🐱 Abandoned Cat</h5><p>📍 Bangalore | ₹300</p></div></div>
+    </div>
+
+    <!-- BREED -->
+    <div id="breed" class="tab-section">
+      <h3>Breeding Rates</h3>
+      <ul>
+        <li>Dog – ₹2000</li>
+        <li>Cat – ₹1500</li>
+        <li>Rabbit – ₹1000</li>
+      </ul>
+    </div>
+
+    <!-- FOOD -->
+    <div id="food" class="tab-section">
+      <h3 class="mb-4">Pet Food Products</h3>
+      
+      <!-- Search and Filters -->
+      <div class="row g-3 mb-4">
+        <div class="col-md-6">
+          <input id="foodSearchInput" type="text" class="form-control" placeholder="Search for pet foods..." oninput="applyFoodSearchAndFilters()"/>
+        </div>
+        <div class="col-md-6">
+          <div class="dropdown">
+            <button class="btn btn-outline-secondary dropdown-toggle w-100" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+              Filters
+            </button>
+            <div class="dropdown-menu p-3" style="min-width: 300px;">
+              <div class="row g-2">
+                <div class="col-6">
+                  <label class="form-label small">Pet Type</label>
+                  <select id="filterFoodPetType" class="form-select form-select-sm" onchange="applyFoodSearchAndFilters()">
+                    <option value="">Any</option>
+                    <option>Dog</option>
+                    <option>Cat</option>
+                    <option>Bird</option>
+                    <option>Fish</option>
+                    <option>Rabbit</option>
+                  </select>
+                </div>
+                <div class="col-6">
+                  <label class="form-label small">Breed</label>
+                  <select id="filterFoodBreed" class="form-select form-select-sm" onchange="applyFoodSearchAndFilters()">
+                    <option value="">Any</option>
+                    <option>Small</option>
+                    <option>Medium</option>
+                    <option>Large</option>
+                    <option>Giant</option>
+                  </select>
+                </div>
+                <div class="col-6">
+                  <label class="form-label small">Age</label>
+                  <select id="filterFoodAge" class="form-select form-select-sm" onchange="applyFoodSearchAndFilters()">
+                    <option value="">Any</option>
+                    <option>Puppy/Kitten</option>
+                    <option>Adult</option>
+                    <option>Senior</option>
+                  </select>
+                </div>
+                <div class="col-6">
+                  <label class="form-label small">Max Price</label>
+                  <input id="filterFoodPrice" type="number" class="form-control form-control-sm" placeholder="₹" oninput="applyFoodSearchAndFilters()"/>
+                </div>
+                <div class="col-6">
+                  <label class="form-label small">Min Rating</label>
+                  <select id="filterFoodRating" class="form-select form-select-sm" onchange="applyFoodSearchAndFilters()">
+                    <option value="">Any</option>
+                    <option>4+</option>
+                    <option>4.5+</option>
+                    <option>5</option>
+                  </select>
+                </div>
+                <div class="col-6">
+                  <label class="form-label small">Quantity</label>
+                  <select id="filterFoodQuantity" class="form-select form-select-sm" onchange="applyFoodSearchAndFilters()">
+                    <option value="">Any</option>
+                    <option>1-5kg</option>
+                    <option>5-10kg</option>
+                    <option>10kg+</option>
+                  </select>
+                </div>
+              </div>
+              <div class="text-end mt-2">
+                <button class="btn btn-sm btn-outline-secondary" onclick="resetFoodFilters()">Reset</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Food List -->
+      <div class="row" id="foodList">
+        <!-- Foods will be populated by JavaScript -->
+      </div>
+    </div>
+
+    <!-- ACCESSORIES -->
+    <div id="accessories" class="tab-section">
+      <h3>Accessories</h3>
+      <div class="card mb-2"><div class="card-body"><h5>Pet Collar</h5><p>📍 Delhi | ₹200</p></div></div>
+      <div class="card mb-2"><div class="card-body"><h5>Pet Shampoo</h5><p>📍 Mumbai | ₹150</p></div></div>
+    </div>
+
+    <!-- FOOD DETAIL -->
+    <div id="foodDetail" class="tab-section">
+      <div class="row">
+        <div class="col-md-6">
+          <div id="foodDetailImages" class="mb-3">
+            <!-- Food images will be populated by JavaScript -->
+          </div>
+        </div>
+        <div class="col-md-6">
+          <h3 id="foodDetailName" class="mb-2"></h3>
+          <p class="mb-1"><strong>Pet Category:</strong> <span id="foodDetailCategory"></span></p>
+          <p class="mb-1"><strong>Breed Size:</strong> <span id="foodDetailBreed"></span></p>
+          <p class="mb-1"><strong>Age Group:</strong> <span id="foodDetailAge"></span></p>
+          <p class="mb-1"><strong>Quantity:</strong> <span id="foodDetailQuantity"></span></p>
+          <p class="mb-3"><strong>Price:</strong> ₹<span id="foodDetailPrice"></span></p>
+          
+          <div class="mb-3">
+            <strong>Rating:</strong> 
+            <span class="rating-stars" id="foodDetailRating"></span>
+            <span id="foodDetailRatingText"></span>
+          </div>
+          
+          <h5 class="mt-3">Nutrition Facts</h5>
+          <div id="foodDetailNutrition" class="mb-3">
+            <!-- Nutrition facts will be populated by JavaScript -->
+          </div>
+          
+          <h5 class="mt-3">Ingredients</h5>
+          <div id="foodDetailIngredients" class="mb-3">
+            <!-- Ingredients will be populated by JavaScript -->
+          </div>
+          
+          <div class="d-flex gap-2">
+            <button class="btn btn-outline-primary" onclick="addFoodToFavourites(selectedFoodId)">❤️ Add to Favourites</button>
+            <button class="btn btn-success" onclick="goToFoodPayment(selectedFoodId)">🛒 Buy Now</button>
+            <button class="btn btn-secondary" onclick="showTab('food')">← Back</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FOOD PAYMENT -->
+    <div id="foodPayment" class="tab-section">
+      <h3 class="mb-3">Food Order Details</h3>
+      <div class="card mb-3">
+        <div class="card-body">
+          <h5 id="foodPaymentTitle" class="card-title"></h5>
+          <p class="mb-0">Price per pack: ₹<span id="foodPaymentPrice"></span></p>
+        </div>
+      </div>
+      
+      <form id="foodPaymentForm" onsubmit="confirmFoodPayment(event)">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label">Number of Packs</label>
+            <input type="number" id="foodQuantity" class="form-control" min="1" value="1" required onchange="updateFoodTotal()"/>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Total Amount</label>
+            <input type="text" id="foodTotalAmount" class="form-control" readonly/>
+          </div>
+        </div>
+        
+        <h5 class="mt-4 mb-3">Payment Method</h5>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <div class="form-check">
+              <input class="form-check-input" type="radio" name="foodPayMethod" id="foodPayGpay" value="gpay" required>
+              <label class="form-check-label" for="foodPayGpay">GPay</label>
+            </div>
+            <div class="form-check">
+              <input class="form-check-input" type="radio" name="foodPayMethod" id="foodPayPaytm" value="paytm">
+              <label class="form-check-label" for="foodPayPaytm">Paytm</label>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="form-check">
+              <input class="form-check-input" type="radio" name="foodPayMethod" id="foodPayUpi" value="upi">
+              <label class="form-check-label" for="foodPayUpi">UPI</label>
+            </div>
+            <div class="form-check">
+              <input class="form-check-input" type="radio" name="foodPayMethod" id="foodPayNetbanking" value="netbanking">
+              <label class="form-check-label" for="foodPayNetbanking">Net Banking</label>
+            </div>
+          </div>
+          <div class="col-12">
+            <div class="form-check">
+              <input class="form-check-input" type="radio" name="foodPayMethod" id="foodPayCod" value="cod">
+              <label class="form-check-label" for="foodPayCod">Cash on Delivery</label>
+            </div>
+          </div>
+        </div>
+        
+        <div class="mt-4">
+          <button type="submit" class="btn btn-primary">Confirm Order</button>
+          <button type="button" class="btn btn-secondary ms-2" onclick="showTab('food')">Cancel</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- HEALTH -->
+    <div id="health" class="tab-section">
+      <h3 class="mb-4">Pet Healthcare</h3>
+      <p class="mb-4">24/7 veterinary support, grooming services, and medical consultations.</p>
+      
+      <div class="row" id="hospitalList">
+        <!-- Hospitals will be populated by JavaScript -->
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Footer -->
+<footer class="bg-dark text-white text-center py-3 mt-4">
+  &copy; 2025 PetMate. All rights reserved.
+</footer>
+
+<!-- Floating Chatbot Button -->
+<div class="chatbot-float" onclick="openChatbot()">
+  <div class="chatbot-icon">🤖</div>
+</div>
+
+<!-- Chatbot Modal -->
+<div class="chatbot-modal" id="chatbotModal">
+  <div class="chatbot-content">
+    <div class="chatbot-header">
+      <h4 class="mb-0">PetVerse AI Assistant</h4>
+      <small>Ask me anything about pets, health, or find nearby vets!</small>
+    </div>
+    <div class="chatbot-messages" id="chatbotMessages">
+      <div class="message bot">
+        <div class="message-content">
+          Hello! I'm your PetVerse AI assistant. Please choose an option:
+          <br><br>
+          <strong>1.</strong> 🏥 Pet Health Issues & Solutions<br>
+          <strong>2.</strong> 🍖 Pet Food & Nutrition<br>
+          <strong>3.</strong> 🏥 Find Veterinary Clinics<br>
+          <strong>4.</strong> 🛁 Pet Grooming & Care<br>
+          <strong>5.</strong> 🏃‍♂️ Pet Exercise & Training<br>
+          <strong>6.</strong> 💬 General Pet Care Questions<br>
+          <br>Type the number (1-6) or ask your question directly!
+        </div>
+      </div>
+    </div>
+    <div class="chatbot-input">
+      <div class="input-group">
+        <input type="text" class="form-control" id="chatbotInput" placeholder="Type your message here..." onkeypress="handleChatbotKeyPress(event)">
+        <button class="btn btn-primary" onclick="sendChatbotMessage()">Send</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  const offers = [
+    { id: 1, type: 'Dog', gender: 'Male', age: '2 years', name: 'Buddy', price: 8000, location: 'Delhi', img: 'https://images.unsplash.com/photo-1601758123927-1960a1f13e9a?w=800&h=600&fit=crop&sig=1', owner: { phone: '+91 9876543210', email: 'buddyowner@mail.com', location: 'Delhi', rating: 4.6 } },
+    { id: 2, type: 'Cat', gender: 'Female', age: '1 year', name: 'Misty', price: 6000, location: 'Mumbai', img: 'https://images.unsplash.com/photo-1592194996308-7b43878e84a6?w=800&h=600&fit=crop&sig=2', owner: { phone: '+91 9123456780', email: 'mistyowner@mail.com', location: 'Mumbai', rating: 4.3 } },
+    { id: 3, type: 'Parrot', gender: 'Male', age: '8 months', name: 'Rio', price: 2500, location: 'Chennai', img: 'https://images.unsplash.com/photo-1597094010468-0a29e70cdad0?w=800&h=600&fit=crop&sig=3', owner: { phone: '+91 9000000001', email: 'rioowner@mail.com', location: 'Chennai', rating: 4.8 } },
+    { id: 4, type: 'Rabbit', gender: 'Female', age: '10 months', name: 'Snow', price: 3000, location: 'Chennai', img: 'https://images.unsplash.com/photo-1587731745624-2bdb93d57a6e?w=800&h=600&fit=crop&sig=4', owner: { phone: '+91 9345678901', email: 'snowowner@mail.com', location: 'Chennai', rating: 4.1 } }
+  ];
+
+  const recommendations = [
+    { id: 5, type: 'Dog', gender: 'Female', age: '3 years', name: 'Lucy', price: 7000, location: 'Bangalore', img: 'https://images.unsplash.com/photo-1518020382113-a7e8fc38eac9?w=800&h=600&fit=crop&sig=5', owner: { phone: '+91 9988776655', email: 'lucyowner@mail.com', location: 'Bangalore', rating: 4.7 } },
+    { id: 6, type: 'Cat', gender: 'Male', age: '2 years', name: 'Shadow', price: 5500, location: 'Pune', img: 'https://images.unsplash.com/photo-1518791841217-8f162f1e1131?w=800&h=600&fit=crop&sig=6', owner: { phone: '+91 9876501234', email: 'shadowowner@mail.com', location: 'Pune', rating: 4.4 } },
+    { id: 7, type: 'Parrot', gender: 'Female', age: '1 year', name: 'Kiwi', price: 2300, location: 'Hyderabad', img: 'https://images.unsplash.com/photo-1564349683136-77e08dba1ef7?w=800&h=600&fit=crop&sig=7', owner: { phone: '+91 9811112222', email: 'kiwiowner@mail.com', location: 'Hyderabad', rating: 4.5 } }
+  ];
+
+  let favourites = JSON.parse(localStorage.getItem('pv_favourites') || '[]');
+  let selectedPetId = null;
+  const PET_FALLBACK_IMG = 'https://images.unsplash.com/photo-1517849845537-4d257902454a?auto=format&fit=crop&w=1200&q=80';
+  const FOOD_FALLBACK_IMG = 'https://images.unsplash.com/photo-1596495578065-8ae7b175da9c?auto=format&fit=crop&w=1200&q=80';
+
+  // Build a larger catalog for Buy (30+ items) from seeds
+  const seed = [...offers, ...recommendations];
+  const breedsByType = {
+    Dog: ['Golden Retriever','Bulldog','Pomeranian','German Shepherd','Beagle','Labrador'],
+    Cat: ['Persian','Siamese','Maine Coon','Ragdoll','Bengal'],
+    Parrot: ['Macaw','Cockatiel','Budgerigar','African Grey'],
+    Fish: ['Goldfish','Betta','Guppy','Angelfish'],
+    Rabbit: ['Netherland Dwarf','Lionhead','Mini Lop']
+  };
+  const typesPool = ['Dog','Cat','Parrot','Fish','Rabbit'];
+  const genders = ['Male','Female'];
+  const ages = ['4 months','6 months','8 months','10 months','1 year','2 years','3 years'];
+  function randomFrom(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+  const catalog = Array.from({length: 40}).map((_,i)=>{
+    const type = randomFrom(typesPool);
+    const gender = randomFrom(genders);
+    const age = randomFrom(ages);
+    const breed = randomFrom(breedsByType[type]||['Standard']);
+    const base = randomFrom(seed);
+    const price = Math.max(800, Math.round((base?.price || 2500) * (0.6 + Math.random()*1.2)));
+    const id = 100 + i;
+    const name = `${breed} ${type}`;
+    
+    // Generate unique images for each product
+    const uniqueImageUrls = {
+      Dog: [
+        'https://images.unsplash.com/photo-1518020382113-a7e8fc38eac9',
+        'https://images.unsplash.com/photo-1601758123927-1960a1f13e9a',
+        'https://images.unsplash.com/photo-1552053831-71594a27632d',
+        'https://images.unsplash.com/photo-1546527868-ccb7ee7dfa6a',
+        'https://images.unsplash.com/photo-1587300003388-59208cc962cb',
+        'https://images.unsplash.com/photo-1547407139-3c921a66005c',
+        'https://images.unsplash.com/photo-1558788353-f76d92427f16',
+        'https://images.unsplash.com/photo-1583511655857-d19b40a7a54e'
+      ],
+      Cat: [
+        'https://images.unsplash.com/photo-1518791841217-8f162f1e1131',
+        'https://images.unsplash.com/photo-1592194996308-7b43878e84a6',
+        'https://images.unsplash.com/photo-1574158622682-e40e4698105d',
+        'https://images.unsplash.com/photo-1514888286974-6c03e2a1e5b0',
+        'https://images.unsplash.com/photo-1573865526739-10659fec78a5',
+        'https://images.unsplash.com/photo-1495360010541-f48722b34f7d',
+        'https://images.unsplash.com/photo-1513360371669-4adf3dd7dff8',
+        'https://images.unsplash.com/photo-1574158622682-e40e4698105d'
+      ],
+      Parrot: [
+        'https://images.unsplash.com/photo-1564349683136-77e08dba1ef7',
+        'https://images.unsplash.com/photo-1597094010468-0a29e70cdad0',
+        'https://images.unsplash.com/photo-1559827260-dc66d52bef19',
+        'https://images.unsplash.com/photo-1559827260-dc66d52bef19',
+        'https://images.unsplash.com/photo-1559827260-dc66d52bef19',
+        'https://images.unsplash.com/photo-1559827260-dc66d52bef19',
+        'https://images.unsplash.com/photo-1559827260-dc66d52bef19',
+        'https://images.unsplash.com/photo-1559827260-dc66d52bef19'
+      ],
+      Fish: [
+        'https://images.unsplash.com/photo-1524704796725-9fc3044a58b2',
+        'https://images.unsplash.com/photo-1559827260-dc66d52bef19',
+        'https://images.unsplash.com/photo-1559827260-dc66d52bef19',
+        'https://images.unsplash.com/photo-1559827260-dc66d52bef19',
+        'https://images.unsplash.com/photo-1559827260-dc66d52bef19',
+        'https://images.unsplash.com/photo-1559827260-dc66d52bef19',
+        'https://images.unsplash.com/photo-1559827260-dc66d52bef19',
+        'https://images.unsplash.com/photo-1559827260-dc66d52bef19'
+      ],
+      Rabbit: [
+        'https://images.unsplash.com/photo-1587731745624-2bdb93d57a6e',
+        'https://images.unsplash.com/photo-1559827260-dc66d52bef19',
+        'https://images.unsplash.com/photo-1559827260-dc66d52bef19',
+        'https://images.unsplash.com/photo-1559827260-dc66d52bef19',
+        'https://images.unsplash.com/photo-1559827260-dc66d52bef19',
+        'https://images.unsplash.com/photo-1559827260-dc66d52bef19',
+        'https://images.unsplash.com/photo-1559827260-dc66d52bef19',
+        'https://images.unsplash.com/photo-1559827260-dc66d52bef19'
+      ]
+    };
+    
+    const imageArray = uniqueImageUrls[type] || uniqueImageUrls['Dog'];
+    const randomImageIndex = Math.floor(Math.random() * imageArray.length);
+    const selectedImage = imageArray[randomImageIndex];
+    
+    return {
+      id,
+      type,
+      breed,
+      gender,
+      age,
+      name,
+      price,
+      location: randomFrom(['Delhi','Mumbai','Chennai','Bangalore','Pune','Hyderabad']),
+      img: `${selectedImage}?w=800&h=600&fit=crop&sig=${id}`,
+      owner: { phone: '+91 90000 00000', email: 'owner@mail.com', location: 'India', rating: (4 + Math.random()).toFixed(1) }
+    };
+  });
+
+  function showPage(pageId) {
+    document.querySelectorAll('.page-section').forEach(section => {
+      section.classList.remove('active-page');
+    });
+    document.getElementById(pageId).classList.add('active-page');
+    // If showing home page, show the offers/recommendations tab
+    if (pageId === 'home') {
+      // Deactivate all tab-sections
+      document.querySelectorAll('.tab-section').forEach(tab => tab.classList.remove('active-tab'));
+      // Activate the main home tab-section
+      document.getElementById('home').classList.add('active-tab');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }
+
+  function showTab(id) {
+    document.querySelectorAll('.tab-section').forEach(section => {
+      section.classList.remove('active-tab');
+    });
+    document.getElementById(id).classList.add('active-tab');
+  }
+
+  function showAndScroll(sectionId) {
+    showTab(sectionId);
+    const target = document.getElementById('sections');
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function cardTemplate(pet) {
+    return `
+        <div class="col-md-4 mb-3">
+        <div class="card h-100">
+          <img src="${pet.img}" class="card-img-top" alt="${pet.name}" onerror="this.onerror=null; this.src='${PET_FALLBACK_IMG}'">
+          <div class="card-body d-flex flex-column">
+            <h5 class="card-title mb-1">${pet.name}</h5>
+            <div class="small text-muted mb-2">${pet.type} • ${pet.gender} • ${pet.age}</div>
+            <p class="mb-3">📍 ${pet.location} | 💰 ₹${pet.price}</p>
+            <div class="d-flex gap-2 mt-auto">
+              <button class="btn btn-outline-primary" onclick="addToFavourites(${pet.id}); showNotification('Pet added to favourites successfully!', 'success')">❤️ Add to Favourites</button>
+              <button class="btn btn-success" onclick="goToPayment(${pet.id})">Buy Now</button>
+            </div>
+            </div>
+          </div>
+        </div>`;
+  }
+
+  function renderOffersAndRecommendations() {
+    const offerList = document.getElementById('offerList');
+    const recommendList = document.getElementById('recommendList');
+    offerList.innerHTML = offers.map(cardTemplate).join('');
+    recommendList.innerHTML = recommendations.map(cardTemplate).join('');
+  }
+
+  function renderBuyList(list){
+    const container = document.getElementById('buyList');
+    if (!container) return;
+    container.innerHTML = (list || catalog).map(cardTemplate).join('');
+  }
+
+  function getCurrentFilters(){
+    const q = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+    const fType = document.getElementById('filterType')?.value || '';
+    const fGender = document.getElementById('filterGender')?.value || '';
+    const fBreed = (document.getElementById('filterBreed')?.value || '').trim().toLowerCase();
+    const fMaxPrice = parseInt(document.getElementById('filterPrice')?.value || '0', 10);
+    const fAge = (document.getElementById('filterAge')?.value || '').trim().toLowerCase();
+    return { q, fType, fGender, fBreed, fMaxPrice, fAge };
+  }
+
+  function applySearchAndFilters(){
+    const { q, fType, fGender, fBreed, fMaxPrice, fAge } = getCurrentFilters();
+    const filtered = catalog.filter(p => {
+      const matchesQuery = q ? p.type.toLowerCase().includes(q) : true;
+      const matchesType = fType ? p.type === fType : true;
+      const matchesGender = fGender ? p.gender === fGender : true;
+      const matchesBreed = fBreed ? (p.breed || '').toLowerCase().includes(fBreed) : true;
+      const matchesPrice = fMaxPrice > 0 ? p.price <= fMaxPrice : true;
+      const matchesAge = fAge ? (p.age || '').toLowerCase().includes(fAge) : true;
+      return matchesQuery && matchesType && matchesGender && matchesBreed && matchesPrice && matchesAge;
+    });
+    renderBuyList(filtered);
+  }
+
+  function resetFilters(){
+    ['searchInput','filterType','filterGender','filterBreed','filterPrice','filterAge'].forEach(id=>{
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (el.tagName === 'SELECT' || el.type === 'number') el.value = '';
+      else el.value = '';
+    });
+    renderBuyList();
+  }
+
+  function openDetails(id) {
+    const pet = [...offers, ...recommendations, ...catalog, ...favourites].find(p => p.id === id);
+    if (!pet) return;
+    selectedPetId = id;
+    const detailImg = document.getElementById('detailImg');
+    detailImg.src = pet.img;
+    detailImg.onerror = function(){ this.onerror=null; this.src = PET_FALLBACK_IMG; };
+    document.getElementById('detailName').textContent = pet.name;
+    document.getElementById('detailType').textContent = pet.type;
+    document.getElementById('detailGender').textContent = pet.gender;
+    document.getElementById('detailAge').textContent = pet.age;
+    document.getElementById('detailPrice').textContent = pet.price;
+    document.getElementById('ownerPhone').textContent = pet.owner.phone;
+    document.getElementById('ownerEmail').textContent = pet.owner.email;
+    document.getElementById('ownerLocation').textContent = pet.owner.location;
+    document.getElementById('ownerRating').textContent = pet.owner.rating;
+    showTab('petDetail');
+    showAndScroll('petDetail');
+  }
+
+  function addToFavourites(id) {
+    const pet = [...offers, ...recommendations, ...catalog].find(p => p.id === id);
+    if (!pet) return;
+    if (!favourites.find(f => f.id === pet.id)) {
+      favourites.push(pet);
+      localStorage.setItem('pv_favourites', JSON.stringify(favourites));
+    }
+    renderFavourites();
+  }
+
+  function renderFavourites() {
+    const favList = document.getElementById('favouritesList');
+    if (!favList) return;
+    if (favourites.length === 0) {
+      favList.innerHTML = '<p class="text-muted">No favourites yet.</p>';
+      return;
+    }
+    favList.innerHTML = favourites.map(p => `
+      <div class="col-md-4 mb-3">
+        <div class="card h-100">
+          <img src="${p.img}" class="card-img-top" alt="${p.name}" onerror="this.onerror=null; this.src='${PET_FALLBACK_IMG}'">
+          <div class="card-body d-flex flex-column">
+            <h5 class="card-title mb-1">${p.name}</h5>
+            <div class="small text-muted mb-2">${p.type} • ${p.gender} • ${p.age}</div>
+            <p class="mb-3">📍 ${p.location} | 💰 ₹${p.price}</p>
+            <div class="d-flex gap-2 mt-auto">
+              <button class="btn btn-outline-danger" onclick="removeFavourite(${p.id})">Remove</button>
+              <button class="btn btn-success" onclick="openDetails(${p.id})">Buy</button>
+            </div>
+          </div>
+        </div>
+      </div>`).join('');
+  }
+
+  function removeFavourite(id) {
+    favourites = favourites.filter(f => f.id !== id);
+    localStorage.setItem('pv_favourites', JSON.stringify(favourites));
+    renderFavourites();
+    updateFavouritesBadge();
+  }
+
+  function goToPayment(id) {
+    const pet = [...offers, ...recommendations, ...favourites].find(p => p.id === id);
+    if (!pet) return;
+    document.getElementById('paymentPetTitle').textContent = `${pet.name} • ${pet.type}`;
+    document.getElementById('paymentAmount').textContent = pet.price;
+    showTab('payment');
+    showAndScroll('payment');
+  }
+
+  function confirmPayment(event) {
+    event.preventDefault();
+    const method = (new FormData(event.target)).get('payMethod');
+    if (!method) return;
+    alert('Payment confirmed via ' + method.toUpperCase() + '. Thank you!');
+    showTab('buy');
+    showAndScroll('buy');
+    event.target.reset();
+  }
+
+
+
+  // Healthcare data
+  const hospitals = [
+    {
+      id: 1,
+      name: "Paws & Care Veterinary Hospital",
+      doctor: "Dr. Sarah Johnson",
+      location: "Delhi, Connaught Place",
+      image: "https://images.unsplash.com/photo-1559757148-5c350d0d3c56?w=800&h=600&fit=crop&sig=1",
+      phone: "+91 98765 43210",
+      email: "info@pawscare.com",
+      rating: 4.8,
+      reviews: [
+        { name: "Rahul Sharma", rating: 5, comment: "Excellent care for my dog. Dr. Sarah is very knowledgeable and caring." },
+        { name: "Priya Patel", rating: 4, comment: "Great service, clean facility. My cat recovered quickly." },
+        { name: "Amit Kumar", rating: 5, comment: "Best vet hospital in Delhi. Highly recommended!" },
+        { name: "Neha Singh", rating: 4, comment: "Professional staff and modern equipment. Good experience." },
+        { name: "Vikram Malhotra", rating: 5, comment: "Dr. Sarah saved my pet's life. Forever grateful!" }
+      ]
+    },
+    {
+      id: 2,
+      name: "Pet Wellness Center",
+      doctor: "Dr. Michael Chen",
+      location: "Mumbai, Bandra West",
+      image: "https://images.unsplash.com/photo-1576201836106-db1758fd1c97?w=800&h=600&fit=crop&sig=2",
+      phone: "+91 87654 32109",
+      email: "contact@petwellness.com",
+      rating: 4.6,
+      reviews: [
+        { name: "Anjali Desai", rating: 4, comment: "Good service but a bit expensive. Staff is friendly." },
+        { name: "Rajesh Mehta", rating: 5, comment: "Dr. Chen is amazing with pets. Very patient and caring." },
+        { name: "Sunita Iyer", rating: 4, comment: "Clean facility and professional approach." },
+        { name: "Arun Jaitley", rating: 5, comment: "Best pet care in Mumbai. Highly recommend!" },
+        { name: "Meera Kapoor", rating: 4, comment: "Good experience overall. Will visit again." }
+      ]
+    },
+    {
+      id: 3,
+      name: "Animal Care Clinic",
+      doctor: "Dr. Emily Rodriguez",
+      location: "Chennai, T Nagar",
+      image: "https://images.unsplash.com/photo-1587764379873-97837921fd44?w=800&h=600&fit=crop&sig=3",
+      phone: "+91 76543 21098",
+      email: "hello@animalcare.com",
+      rating: 4.9,
+      reviews: [
+        { name: "Karthik Rajan", rating: 5, comment: "Outstanding care! Dr. Emily is the best vet I've met." },
+        { name: "Lakshmi Devi", rating: 5, comment: "Excellent facility and very caring staff." },
+        { name: "Suresh Kumar", rating: 4, comment: "Professional service and reasonable prices." },
+        { name: "Geetha Rani", rating: 5, comment: "My pet loves coming here. Very gentle approach." },
+        { name: "Mohan Das", rating: 5, comment: "Best veterinary care in Chennai. Highly recommended!" }
+      ]
+    }
+  ];
+
+  // Chatbot functionality
+  function openChatbot() {
+    document.getElementById('chatbotModal').style.display = 'block';
+  }
+
+  function closeChatbot() {
+    document.getElementById('chatbotModal').style.display = 'none';
+  }
+
+  function handleChatbotKeyPress(event) {
+    if (event.key === 'Enter') {
+      sendChatbotMessage();
+    }
+  }
+
+  function sendChatbotMessage() {
+    const input = document.getElementById('chatbotInput');
+    const message = input.value.trim();
+    if (!message) return;
+
+    // Add user message
+    addChatbotMessage(message, 'user');
+    input.value = '';
+
+    // Process message and generate response
+    setTimeout(() => {
+      const response = generateChatbotResponse(message);
+      addChatbotMessage(response, 'bot');
+    }, 500);
+  }
+
+  function addChatbotMessage(text, sender) {
+    const messagesContainer = document.getElementById('chatbotMessages');
+    const messageDiv = document.createElement('div');
+    messageDiv.className = `message ${sender}`;
+    messageDiv.innerHTML = `<div class="message-content">${text}</div>`;
+    messagesContainer.appendChild(messageDiv);
+    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+  }
+
+    function generateChatbotResponse(message) {
+    const lowerMessage = message.toLowerCase();
+    
+    // Handle numbered options
+    if (lowerMessage === '1' || lowerMessage.includes('health') || lowerMessage.includes('symptom') || lowerMessage.includes('sick') || lowerMessage.includes('disease')) {
+      return `🏥 <strong>Pet Health Issues & Solutions:</strong><br><br>
+      <strong>Common Pet Problems & Solutions:</strong><br><br>
+      <strong>🐕 Dogs:</strong><br>
+      • <strong>Vomiting/Diarrhea:</strong> Withhold food 12-24h, provide water, bland diet (rice + boiled chicken)<br>
+      • <strong>Lethargy:</strong> Check temperature, ensure hydration, monitor behavior, rest<br>
+      • <strong>Loss of Appetite:</strong> Try different foods, check dental issues, warm food slightly<br>
+      • <strong>Skin Problems:</strong> Regular grooming, check for fleas/ticks, omega-3 supplements<br>
+      • <strong>Ear Infections:</strong> Clean ears regularly, check for redness/odor, vet consultation<br><br>
+      
+      <strong>🐱 Cats:</strong><br>
+      • <strong>Urinary Issues:</strong> Clean litter box, proper hydration, quality food, stress reduction<br>
+      • <strong>Vomiting:</strong> Hairball remedies, small frequent meals, monitor behavior<br>
+      • <strong>Lethargy:</strong> Check temperature, ensure comfort, monitor eating/drinking<br>
+      • <strong>Skin Problems:</strong> Regular grooming, check for parasites, proper nutrition<br>
+      • <strong>Dental Issues:</strong> Regular teeth cleaning, dental treats, vet checkups<br><br>
+      
+      <strong>🐦 Birds:</strong><br>
+      • <strong>Feather Plucking:</strong> Check for parasites, stress reduction, proper diet<br>
+      • <strong>Respiratory Issues:</strong> Clean environment, proper ventilation, vet consultation<br>
+      • <strong>Loss of Appetite:</strong> Fresh food, proper temperature, social interaction<br><br>
+      
+      <strong>🐠 Fish:</strong><br>
+      • <strong>Swimming Issues:</strong> Check water quality, proper temperature, tank size<br>
+      • <strong>Loss of Color:</strong> Proper lighting, quality food, water parameters<br><br>
+      
+      <strong>⚠️ Emergency Signs (Immediate Vet Care):</strong><br>
+      • Difficulty breathing, seizures, severe pain<br>
+      • Bloated abdomen, not eating for 24h<br>
+      • Unconsciousness, severe bleeding<br><br>
+      
+      <strong>🔄 Prevention Tips:</strong><br>
+      • Regular veterinary checkups<br>
+      • Proper vaccinations and deworming<br>
+      • Balanced diet and clean water<br>
+      • Regular exercise and mental stimulation<br>
+      • Clean living environment<br><br>
+      
+      <em>💡 For specific symptoms, please describe your pet's issue in detail!</em>`;
+    }
+    
+    if (lowerMessage === '2' || lowerMessage.includes('food') || lowerMessage.includes('diet') || lowerMessage.includes('nutrition')) {
+      showTab('food');
+      setTimeout(() => {
+        document.getElementById('sections').scrollIntoView({ behavior: 'smooth' });
+      }, 100);
+      return `🍖 <strong>Pet Food & Nutrition:</strong><br><br>
+      I've opened the Food section for you! Here you'll find:<br>
+      • Search and filter options for pet foods<br>
+      • 30+ food products with detailed information<br>
+      • Nutrition facts and ingredients<br>
+      • Ratings and reviews<br>
+      • Easy ordering and favorites system<br><br>
+      Browse through the available food options and find the perfect nutrition for your pet!`;
+    }
+    
+    if (lowerMessage === '3' || lowerMessage.includes('vet') || lowerMessage.includes('clinic') || lowerMessage.includes('hospital') || lowerMessage.includes('doctor') || lowerMessage.includes('near me')) {
+      showTab('health');
+      setTimeout(() => {
+        document.getElementById('sections').scrollIntoView({ behavior: 'smooth' });
+      }, 100);
+      return `🏥 <strong>Finding Veterinary Care:</strong><br><br>
+      I've opened the Healthcare section for you! Here you'll find:<br>
+      • List of veterinary hospitals and clinics<br>
+      • Doctor details and specializations<br>
+      • Contact information and locations<br>
+      • Patient reviews and ratings<br>
+      • Appointment booking options<br><br>
+      Browse through the available options and book an appointment with your preferred veterinarian.`;
+    }
+    
+    if (lowerMessage === '4' || lowerMessage.includes('grooming') || lowerMessage.includes('clean') || lowerMessage.includes('bath')) {
+      return `🛁 <strong>Pet Grooming & Care Guide:</strong><br><br>
+      <strong>🐕 Dogs:</strong><br>
+      • <strong>Brushing:</strong> Daily to weekly (depends on coat type)<br>
+      • <strong>Bathing:</strong> Monthly to quarterly (as needed)<br>
+      • <strong>Nail Trimming:</strong> Monthly, check for overgrowth<br>
+      • <strong>Ear Cleaning:</strong> Weekly, check for infections<br>
+      • <strong>Dental Care:</strong> Daily brushing, dental chews<br><br>
+      
+      <strong>🐱 Cats:</strong><br>
+      • <strong>Self-grooming:</strong> Assist with brushing, especially long-haired<br>
+      • <strong>Nail Trimming:</strong> Monthly, use proper cat nail clippers<br>
+      • <strong>Dental Care:</strong> Daily to weekly, dental treats<br>
+      • <strong>Hairball Prevention:</strong> Regular brushing, hairball remedies<br><br>
+      
+      <strong>🐦 Birds:</strong><br>
+      • <strong>Bathing:</strong> Provide shallow water dish, misting<br>
+      • <strong>Nail Trimming:</strong> Monthly, check for overgrowth<br>
+      • <strong>Beak Care:</strong> Provide chew toys, monitor growth<br>
+      • <strong>Feather Maintenance:</strong> Proper diet, avoid stress<br><br>
+      
+      <strong>🔄 General Tips:</strong><br>
+      • Start grooming early for better acceptance<br>
+      • Use appropriate tools for each pet type<br>
+      • Reward good behavior during grooming<br>
+      • Regular checkups for professional grooming needs`;
+    }
+    
+    if (lowerMessage === '5' || lowerMessage.includes('exercise') || lowerMessage.includes('play') || lowerMessage.includes('activity') || lowerMessage.includes('training')) {
+      return `🏃‍♂️ <strong>Pet Exercise & Training Guide:</strong><br><br>
+      <strong>🐕 Dogs:</strong><br>
+      • <strong>Daily Walks:</strong> 30-60 minutes, adjust for breed/age<br>
+      • <strong>Fetch Games:</strong> Great for energy release and bonding<br>
+      • <strong>Training Sessions:</strong> 10-15 minutes, positive reinforcement<br>
+      • <strong>Social Interaction:</strong> Dog parks, playdates, obedience classes<br><br>
+      
+      <strong>🐱 Cats:</strong><br>
+      • <strong>Interactive Toys:</strong> Laser pointers, feather wands, puzzle toys<br>
+      • <strong>Climbing Structures:</strong> Cat trees, shelves, window perches<br>
+      • <strong>Hunting Games:</strong> Hide treats, chase toys, food puzzles<br>
+      • <strong>Social Play:</strong> Gentle petting, grooming sessions<br><br>
+      
+      <strong>🐦 Birds:</strong><br>
+      • <strong>Flight Time:</strong> Supervised free flight in safe areas<br>
+      • <strong>Foraging Toys:</strong> Hide treats in puzzle feeders<br>
+      • <strong>Social Interaction:</strong> Talking, singing, gentle handling<br>
+      • <strong>Training:</strong> Basic commands, tricks, target training<br><br>
+      
+      <strong>🔄 Benefits:</strong><br>
+      • Physical health and weight management<br>
+      • Mental stimulation and stress relief<br>
+      • Behavioral improvement and bonding<br>
+      • Prevents destructive behavior`;
+    }
+    
+    if (lowerMessage === '6' || lowerMessage.includes('general') || lowerMessage.includes('care') || lowerMessage.includes('question')) {
+      return `💬 <strong>General Pet Care Questions:</strong><br><br>
+      I'm here to help with all your pet-related questions! You can ask me about:<br><br>
+      🏥 <strong>Health & Symptoms:</strong> Pet health advice, symptom analysis<br>
+      🍖 <strong>Food & Nutrition:</strong> Diet advice, feeding guidelines, food recommendations<br>
+      🏥 <strong>Veterinary Care:</strong> Find nearby vets, clinics, hospitals<br>
+      🏃‍♂️ <strong>Exercise & Training:</strong> Activity recommendations, training tips<br>
+      🛁 <strong>Grooming & Care:</strong> Care tips, maintenance advice<br>
+      🏠 <strong>Pet Housing:</strong> Cage setup, bedding, environment<br>
+      🧸 <strong>Toys & Entertainment:</strong> Play ideas, mental stimulation<br>
+      🚗 <strong>Pet Travel:</strong> Car rides, travel tips, safety<br><br>
+      Feel free to ask anything specific about your pet's needs!`;
+    }
+    
+    // Default friendly response
+    return `🤖 <strong>PetVerse AI Assistant:</strong><br><br>
+    I'm here to help with all your pet-related questions! Please choose an option:<br><br>
+    <strong>1.</strong> 🏥 Pet Health Issues & Solutions<br>
+    <strong>2.</strong> 🍖 Pet Food & Nutrition<br>
+    <strong>3.</strong> 🏥 Find Veterinary Clinics<br>
+    <strong>4.</strong> 🛁 Pet Grooming & Care<br>
+    <strong>5.</strong> 🏃‍♂️ Pet Exercise & Training<br>
+    <strong>6.</strong> 💬 General Pet Care Questions<br><br>
+    Type the number (1-6) or ask your question directly!`;
+  }
+
+  // Image upload functionality
+  let uploadedImages = [];
+
+  function handleImageUpload(event) {
+    const files = event.target.files;
+    if (files.length + uploadedImages.length > 5) {
+      alert('Maximum 5 images allowed!');
+      return;
+    }
+
+    Array.from(files).forEach(file => {
+      if (file.type.startsWith('image/')) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          uploadedImages.push({
+            id: Date.now() + Math.random(),
+            src: e.target.result,
+            file: file
+          });
+          renderUploadedImages();
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+  }
+
+  function renderUploadedImages() {
+    const container = document.getElementById('uploadedImages');
+    container.innerHTML = uploadedImages.map(img => `
+      <div class="uploaded-image">
+        <img src="${img.src}" alt="Pet Image">
+        <button class="remove-image" onclick="removeImage(${img.id})">×</button>
+      </div>
+    `).join('');
+  }
+
+  function removeImage(id) {
+    uploadedImages = uploadedImages.filter(img => img.id !== id);
+    renderUploadedImages();
+  }
+
+  // Drag and drop functionality
+  function setupDragAndDrop() {
+    const uploadArea = document.getElementById('imageUploadArea');
+    
+    uploadArea.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      uploadArea.classList.add('dragover');
+    });
+    
+    uploadArea.addEventListener('dragleave', () => {
+      uploadArea.classList.remove('dragover');
+    });
+    
+    uploadArea.addEventListener('drop', (e) => {
+      e.preventDefault();
+      uploadArea.classList.remove('dragover');
+      const files = e.dataTransfer.files;
+      if (files.length > 0) {
+        const event = { target: { files: files } };
+        handleImageUpload(event);
+      }
+    });
+  }
+
+  // Healthcare rendering
+  function renderHospitals() {
+    const container = document.getElementById('hospitalList');
+    if (!container) return;
+    
+    container.innerHTML = hospitals.map(hospital => `
+      <div class="col-lg-6 col-xl-4 mb-4">
+        <div class="card hospital-card h-100">
+          <img src="${hospital.image}" class="card-img-top hospital-image" alt="${hospital.name}">
+          <div class="card-body">
+            <h5 class="card-title">${hospital.name}</h5>
+            <p class="card-text mb-2">
+              <strong>Doctor:</strong> ${hospital.doctor}<br>
+              <strong>Location:</strong> ${hospital.location}<br>
+              <strong>Rating:</strong> 
+              <span class="rating-stars">${'★'.repeat(Math.floor(hospital.rating))}${'☆'.repeat(5-Math.floor(hospital.rating))}</span>
+              ${hospital.rating}/5
+            </p>
+            
+            <div class="mb-3">
+              <strong>Contact:</strong><br>
+              📞 ${hospital.phone}<br>
+              📧 ${hospital.email}
+            </div>
+            
+            <button class="btn btn-outline-primary btn-sm mb-2" onclick="showHospitalReviews(${hospital.id})">
+              View Reviews (${hospital.reviews.length})
+            </button>
+            <button class="btn appointment-btn btn-sm" onclick="bookAppointment(${hospital.id})">
+              Book Appointment
+            </button>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function showHospitalReviews(hospitalId) {
+    const hospital = hospitals.find(h => h.id === hospitalId);
+    if (!hospital) return;
+    
+    const reviewsHtml = hospital.reviews.map(review => `
+      <div class="review-item">
+        <div class="d-flex justify-content-between align-items-start">
+          <strong>${review.name}</strong>
+          <span class="rating-stars">${'★'.repeat(review.rating)}${'☆'.repeat(5-review.rating)}</span>
+        </div>
+        <p class="mb-1">${review.comment}</p>
+      </div>
+    `).join('');
+    
+    const modal = `
+      <div class="modal fade" id="reviewsModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title">${hospital.name} - Reviews</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+              <div class="mb-3">
+                <strong>Overall Rating:</strong> 
+                <span class="rating-stars">${'★'.repeat(Math.floor(hospital.rating))}${'☆'.repeat(5-Math.floor(hospital.rating))}</span>
+                ${hospital.rating}/5
+              </div>
+              ${reviewsHtml}
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+    
+    // Remove existing modal if any
+    const existingModal = document.getElementById('reviewsModal');
+    if (existingModal) existingModal.remove();
+    
+    // Add new modal
+    document.body.insertAdjacentHTML('beforeend', modal);
+    
+    // Show modal
+    const bsModal = new bootstrap.Modal(document.getElementById('reviewsModal'));
+    bsModal.show();
+  }
+
+  function bookAppointment(hospitalId) {
+    const hospital = hospitals.find(h => h.id === hospitalId);
+    if (!hospital) return;
+    
+    alert(`Appointment request sent to ${hospital.name}!\n\nWe'll contact you soon to confirm your appointment with ${hospital.doctor}.`);
+  }
+
+  // Food system data and functions
+  function getFoodImagesByName(name, category, quantity, seedBase){
+    const baseSeed = seedBase || Math.floor(Math.random()*100000);
+    
+    // Generate unique images for each food product
+    const uniqueFoodImages = [
+      'https://images.unsplash.com/photo-1596495578065-8ae7b175da9c?w=900&h=700&fit=crop&sig=' + (baseSeed + 1),
+      'https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?w=900&h=700&fit=crop&sig=' + (baseSeed + 2),
+      'https://images.unsplash.com/photo-1559827260-dc66d52bef19?w=900&h=700&fit=crop&sig=' + (baseSeed + 3),
+      'https://images.unsplash.com/photo-1547407139-3c921a66005c?w=900&h=700&fit=crop&sig=' + (baseSeed + 4),
+      'https://images.unsplash.com/photo-1587300003388-59208cc962cb?w=900&h=700&fit=crop&sig=' + (baseSeed + 5),
+      'https://images.unsplash.com/photo-1552053831-71594a27632d?w=900&h=700&fit=crop&sig=' + (baseSeed + 6),
+      'https://images.unsplash.com/photo-1546527868-ccb7ee7dfa6a?w=900&h=700&fit=crop&sig=' + (baseSeed + 7),
+      'https://images.unsplash.com/photo-1558788353-f76d92427f16?w=900&h=700&fit=crop&sig=' + (baseSeed + 8)
+    ];
+    
+    // Return 3 random unique images
+    const shuffled = uniqueFoodImages.sort(() => 0.5 - Math.random());
+    return shuffled.slice(0, 3);
+  }
+
+  const petFoods = [
+    {
+      id: 1,
+      name: "Royal Canin Puppy Food",
+      category: "Dog",
+      breed: "Small",
+      age: "Puppy/Kitten",
+      quantity: "2kg",
+      price: 850,
+      rating: 4.8,
+      images: getFoodImagesByName('Royal Canin Puppy Food', 'Dog', '2kg', 11001),
+      nutrition: {
+        protein: "28%",
+        fat: "18%",
+        fiber: "3.5%",
+        moisture: "10%"
+      },
+      ingredients: "Chicken meal, rice, corn, chicken fat, beet pulp, fish oil, vitamins & minerals"
+    },
+    {
+      id: 2,
+      name: "Whiskas Adult Cat Food",
+      category: "Cat",
+      breed: "Medium",
+      age: "Adult",
+      quantity: "1.5kg",
+      price: 450,
+      rating: 4.5,
+      images: getFoodImagesByName('Whiskas Adult Cat Food', 'Cat', '1.5kg', 12001),
+      nutrition: {
+        protein: "32%",
+        fat: "15%",
+        fiber: "4%",
+        moisture: "12%"
+      },
+      ingredients: "Tuna, chicken, rice, vegetables, fish oil, taurine, vitamins & minerals"
+    },
+    {
+      id: 3,
+      name: "Pedigree Adult Dog Food",
+      category: "Dog",
+      breed: "Large",
+      age: "Adult",
+      quantity: "10kg",
+      price: 1200,
+      rating: 4.3,
+      images: getFoodImagesByName('Pedigree Adult Dog Food', 'Dog', '10kg', 13001),
+      nutrition: {
+        protein: "25%",
+        fat: "12%",
+        fiber: "4%",
+        moisture: "10%"
+      },
+      ingredients: "Chicken, rice, corn, vegetables, chicken fat, fish oil, vitamins & minerals"
+    },
+    {
+      id: 4,
+      name: "Fancy Feast Kitten Food",
+      category: "Cat",
+      breed: "Small",
+      age: "Puppy/Kitten",
+      quantity: "1kg",
+      price: 380,
+      rating: 4.7,
+      images: getFoodImagesByName('Fancy Feast Kitten Food', 'Cat', '1kg', 14001),
+      nutrition: {
+        protein: "35%",
+        fat: "20%",
+        fiber: "3%",
+        moisture: "10%"
+      },
+      ingredients: "Salmon, chicken, rice, fish oil, taurine, vitamins & minerals"
+    },
+    {
+      id: 5,
+      name: "Hill's Science Diet Senior Dog",
+      category: "Dog",
+      breed: "Medium",
+      age: "Senior",
+      quantity: "5kg",
+      price: 950,
+      rating: 4.9,
+      images: getFoodImagesByName("Hill's Science Diet Senior Dog", 'Dog', '5kg', 15001),
+      nutrition: {
+        protein: "22%",
+        fat: "10%",
+        fiber: "5%",
+        moisture: "10%"
+      },
+      ingredients: "Chicken meal, brown rice, barley, chicken fat, fish oil, glucosamine, vitamins & minerals"
+    }
+  ];
+
+  // Generate more food items to reach 30+
+  const additionalFoods = Array.from({length: 25}, (_, i) => {
+    const categories = ['Dog', 'Cat', 'Bird', 'Fish', 'Rabbit'];
+    const breeds = ['Small', 'Medium', 'Large', 'Giant'];
+    const ages = ['Puppy/Kitten', 'Adult', 'Senior'];
+    const quantities = ['1kg', '2kg', '5kg', '10kg', '15kg'];
+    const names = [
+      'Premium Pet Food', 'Natural Choice', 'Healthy Bites', 'Vital Nutrition', 'Organic Blend',
+      'Super Food', 'Best Choice', 'Quality Feed', 'Nutri Plus', 'Health First',
+      'Golden Formula', 'Silver Select', 'Platinum Choice', 'Diamond Diet', 'Royal Blend',
+      'Elite Nutrition', 'Premium Plus', 'Super Premium', 'Ultra Quality', 'Mega Health',
+      'Power Food', 'Energy Plus', 'Vital Force', 'Health Boost', 'Wellness Formula'
+    ];
+    
+    const category = categories[Math.floor(Math.random() * categories.length)];
+    const breed = breeds[Math.floor(Math.random() * breeds.length)];
+    const age = ages[Math.floor(Math.random() * ages.length)];
+    const quantity = quantities[Math.floor(Math.random() * quantities.length)];
+    const name = names[i] + ' ' + category;
+    const price = Math.floor(Math.random() * 1000) + 200;
+    const rating = (4 + Math.random()).toFixed(1);
+    
+    const seedBase = 20000 + i * 5;
+    return {
+      id: i + 6,
+      name,
+      category,
+      breed,
+      age,
+      quantity,
+      price,
+      rating: parseFloat(rating),
+      images: getFoodImagesByName(name, category, quantity, seedBase),
+      nutrition: {
+        protein: Math.floor(Math.random() * 15) + 20 + "%",
+        fat: Math.floor(Math.random() * 10) + 10 + "%",
+        fiber: Math.floor(Math.random() * 3) + 3 + "%",
+        moisture: Math.floor(Math.random() * 5) + 8 + "%"
+      },
+      ingredients: "Premium ingredients, balanced nutrition, essential vitamins & minerals, natural flavors"
+    };
+  });
+
+  const allFoods = [...petFoods, ...additionalFoods];
+  let selectedFoodId = null;
+  let foodFavourites = JSON.parse(localStorage.getItem('pv_food_favourites') || '[]');
+
+  function renderFoodList(list = allFoods) {
+    const container = document.getElementById('foodList');
+    if (!container) return;
+    
+    container.innerHTML = list.map(food => `
+      <div class="col-lg-4 col-md-6 mb-4">
+        <div class="card h-100 food-card">
+          <img src="${food.images[0]}" class="card-img-top" alt="${food.name}" style="height: 200px; object-fit: cover;" onclick="openFoodDetails(${food.id})" onerror="this.onerror=null; this.src='${FOOD_FALLBACK_IMG}'">
+          <div class="card-body d-flex flex-column">
+            <h5 class="card-title">${food.name}</h5>
+            <div class="small text-muted mb-2">
+              ${food.category} • ${food.breed} • ${food.age}
+            </div>
+            <p class="mb-2">📦 ${food.quantity}</p>
+            <div class="d-flex justify-content-between align-items-center">
+              <span class="h5 mb-0">₹${food.price}</span>
+              <div>
+                <span class="rating-stars">${'★'.repeat(Math.floor(food.rating))}${'☆'.repeat(5-Math.floor(food.rating))}</span>
+                <small>${food.rating}</small>
+              </div>
+            </div>
+            <div class="d-flex gap-2 mt-3">
+              <button class="btn btn-outline-primary w-50" onclick="addFoodToFavourites(${food.id}); showNotification('Food added to favourites successfully!', 'success')">❤️ Add to Favourites</button>
+              <button class="btn btn-success w-50" onclick="openFoodDetails(${food.id})">View Details</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function applyFoodSearchAndFilters() {
+    const searchQuery = document.getElementById('foodSearchInput')?.value.toLowerCase() || '';
+    const petType = document.getElementById('filterFoodPetType')?.value || '';
+    const breed = document.getElementById('filterFoodBreed')?.value || '';
+    const age = document.getElementById('filterFoodAge')?.value || '';
+    const maxPrice = parseInt(document.getElementById('filterFoodPrice')?.value || '0');
+    const minRating = document.getElementById('filterFoodRating')?.value || '';
+    const quantity = document.getElementById('filterFoodQuantity')?.value || '';
+    
+    const filtered = allFoods.filter(food => {
+      const matchesSearch = food.name.toLowerCase().includes(searchQuery);
+      const matchesType = petType ? food.category === petType : true;
+      const matchesBreed = breed ? food.breed === breed : true;
+      const matchesAge = age ? food.age === age : true;
+      const matchesPrice = maxPrice > 0 ? food.price <= maxPrice : true;
+      const matchesRating = minRating ? food.rating >= parseFloat(minRating) : true;
+      const matchesQuantity = quantity ? food.quantity.includes(quantity.split('-')[0]) : true;
+      
+      return matchesSearch && matchesType && matchesBreed && matchesAge && matchesPrice && matchesRating && matchesQuantity;
+    });
+    
+    renderFoodList(filtered);
+  }
+
+  function resetFoodFilters() {
+    ['foodSearchInput', 'filterFoodPetType', 'filterFoodBreed', 'filterFoodAge', 'filterFoodPrice', 'filterFoodRating', 'filterFoodQuantity'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = '';
+    });
+    renderFoodList();
+  }
+
+  function openFoodDetails(foodId) {
+    const food = allFoods.find(f => f.id === foodId);
+    if (!food) return;
+    
+    selectedFoodId = foodId;
+    
+    // Populate food detail images
+    const imagesContainer = document.getElementById('foodDetailImages');
+    imagesContainer.innerHTML = food.images.map((img, index) => `
+      <img src="${img}" class="img-fluid rounded mb-2 ${index === 0 ? 'w-100' : 'w-50 me-2'}" alt="${food.name} ${index + 1}" onerror="this.onerror=null; this.src='${FOOD_FALLBACK_IMG}'">
+    `).join('');
+    
+    // Populate other details
+    document.getElementById('foodDetailName').textContent = food.name;
+    document.getElementById('foodDetailCategory').textContent = food.category;
+    document.getElementById('foodDetailBreed').textContent = food.breed;
+    document.getElementById('foodDetailAge').textContent = food.age;
+    document.getElementById('foodDetailQuantity').textContent = food.quantity;
+    document.getElementById('foodDetailPrice').textContent = food.price;
+    
+    // Rating
+    document.getElementById('foodDetailRating').innerHTML = '★'.repeat(Math.floor(food.rating)) + '☆'.repeat(5-Math.floor(food.rating));
+    document.getElementById('foodDetailRatingText').textContent = ` ${food.rating}/5`;
+    
+    // Nutrition facts
+    document.getElementById('foodDetailNutrition').innerHTML = Object.entries(food.nutrition).map(([key, value]) => 
+      `<div class="d-flex justify-content-between"><span>${key.charAt(0).toUpperCase() + key.slice(1)}:</span><strong>${value}</strong></div>`
+    ).join('');
+    
+    // Ingredients
+    document.getElementById('foodDetailIngredients').innerHTML = food.ingredients.split(', ').map(ingredient => 
+      `<span class="badge bg-light text-dark me-1 mb-1">${ingredient}</span>`
+    ).join('');
+    
+    showTab('foodDetail');
+  }
+
+  function addFoodToFavourites(foodId) {
+    const food = allFoods.find(f => f.id === foodId);
+    if (!food) return;
+    
+    if (!foodFavourites.find(f => f.id === food.id)) {
+      foodFavourites.push(food);
+      localStorage.setItem('pv_food_favourites', JSON.stringify(foodFavourites));
+      
+      // Show success notification
+      showNotification('Food added to favourites successfully!', 'success');
+      updateFavouritesBadge();
+    } else {
+      showNotification('Food is already in favourites!', 'info');
+    }
+  }
+
+  function goToFoodPayment(foodId) {
+    const food = allFoods.find(f => f.id === foodId);
+    if (!food) return;
+    
+    document.getElementById('foodPaymentTitle').textContent = food.name;
+    document.getElementById('foodPaymentPrice').textContent = food.price;
+    updateFoodTotal();
+    showTab('foodPayment');
+  }
+
+  function updateFoodTotal() {
+    const quantity = parseInt(document.getElementById('foodQuantity').value) || 1;
+    const price = parseInt(document.getElementById('foodPaymentPrice').textContent) || 0;
+    const total = quantity * price;
+    document.getElementById('foodTotalAmount').value = `₹${total}`;
+  }
+
+  function confirmFoodPayment(event) {
+    event.preventDefault();
+    const method = (new FormData(event.target)).get('foodPayMethod');
+    const quantity = document.getElementById('foodQuantity').value;
+    
+    if (!method) return;
+    
+    alert(`Food order confirmed via ${method.toUpperCase()}!\n\nQuantity: ${quantity} packs\n\nThank you for your order!`);
+    showTab('food');
+    event.target.reset();
+    document.getElementById('foodTotalAmount').value = '₹0';
+  }
+
+  function showNotification(message, type = 'success') {
+    // Create notification element
+    const notification = document.createElement('div');
+    notification.className = `alert alert-${type} alert-dismissible fade show position-fixed`;
+    notification.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+    notification.innerHTML = `
+      ${message}
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    
+    document.body.appendChild(notification);
+    
+    // Auto remove after 3 seconds
+    setTimeout(() => {
+      if (notification.parentNode) {
+        notification.remove();
+      }
+    }, 3000);
+  }
+
+  window.onload = () => {
+    renderOffersAndRecommendations();
+    renderBuyList();
+    renderFavourites();
+    renderHospitals();
+    renderFoodList();
+    setupDragAndDrop();
+    updateFavouritesBadge();
+    
+    // Close chatbot when clicking outside
+    document.getElementById('chatbotModal').addEventListener('click', (e) => {
+      if (e.target.id === 'chatbotModal') {
+        closeChatbot();
+      }
+    });
+  };
+
+  function submitSell(event){
+    event.preventDefault();
+    
+    if (uploadedImages.length === 0) {
+      alert('Please upload at least one image of your pet!');
+      return;
+    }
+    
+    const pet = {
+      id: Date.now(),
+      type: document.getElementById('sellType').value,
+      breed: document.getElementById('sellBreed').value,
+      age: document.getElementById('sellAge').value,
+      gender: document.getElementById('sellGender').value,
+      price: parseInt(document.getElementById('sellPrice').value, 10),
+      location: document.getElementById('sellLocation').value,
+      img: uploadedImages[0].src, // Use first uploaded image as main image
+      images: uploadedImages.map(img => img.src), // Store all images
+      name: document.getElementById('sellBreed').value + ' ' + document.getElementById('sellType').value,
+      owner: {
+        phone: document.getElementById('sellPhone').value,
+        email: document.getElementById('sellEmail').value,
+        location: document.getElementById('sellLocation').value,
+        rating: '4.0'
+      }
+    };
+    
+    catalog.unshift(pet);
+    renderBuyList();
+    
+    // Clear uploaded images
+    uploadedImages = [];
+    renderUploadedImages();
+    
+    alert('Your pet has been posted for sale!');
+    showTab('buy');
+    showAndScroll('buy');
+    document.getElementById('sellForm').reset();
+  }
+
+  function goToHomeOffers() {
+    showPage('home');
+    // Deactivate all tab-sections
+    document.querySelectorAll('.tab-section').forEach(tab => tab.classList.remove('active-tab'));
+    // Activate the main home tab-section
+    document.getElementById('home').classList.add('active-tab');
+  }
+</script>
+
+</body>
+</html>
